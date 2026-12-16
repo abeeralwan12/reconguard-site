@@ -38,15 +38,17 @@
  <h2 style="font-size:22px" data-i18n="try_c_h">اربط المتجر وسنسحب الطلبات</h2>
  <p class="fine" data-i18n="try_c_p">نقرأ آخر 500 طلب بمفتاح قراءة فقط ونفحصها فوراً. المفتاح يُستخدم لهذا الطلب ولا يُخزَّن ولا يُسجَّل. بعد الفحص يمكنك حذفه من لوحة متجرك.</p>
  <label for="pf" data-i18n="try_pf">المنصة</label>
- <select id="pf"><option value="woocommerce">WooCommerce</option><option value="shopify">Shopify</option></select>
- <label for="u" data-i18n="try_url">عنوان المتجر</label>
- <input id="u" type="text" dir="ltr" placeholder="https://shop.example.com" autocomplete="off">
- <div id="g-woo"><div class="grid2">
-  <div><label for="ck">Consumer key</label><input id="ck" type="password" dir="ltr" placeholder="ck_..." autocomplete="off"></div>
-  <div><label for="cs">Consumer secret</label><input id="cs" type="password" dir="ltr" placeholder="cs_..." autocomplete="off"></div>
- </div><p class="fine" data-i18n="try_woo_help">WooCommerce ← الإعدادات ← متقدم ← REST API ← إضافة مفتاح بصلاحية «قراءة» فقط.</p></div>
- <div id="g-shop" hidden><label for="tk">Admin API access token</label><input id="tk" type="password" dir="ltr" placeholder="shpat_..." autocomplete="off">
-  <p class="fine" data-i18n="try_shop_help">Shopify ← Settings ← Apps ← Develop apps ← تطبيق بصلاحية read_orders فقط. العنوان يجب أن ينتهي بـ myshopify.com.</p></div>
+ <select id="pf">
+  <optgroup label="WooCommerce · Shopify"><option value="woocommerce">WooCommerce</option><option value="shopify">Shopify</option></optgroup>
+  <optgroup label="Salla · Zid · سلة · زد"><option value="salla">Salla · سلة</option><option value="zid">Zid · زد</option></optgroup>
+  <optgroup label="Magento · BigCommerce · Wix · PrestaShop"><option value="magento">Magento 2</option><option value="bigcommerce">BigCommerce</option><option value="wix">Wix</option><option value="prestashop">PrestaShop</option></optgroup>
+  <optgroup label="OpenCart · Other"><option value="other">OpenCart / Other · أخرى</option></optgroup>
+ </select>
+ <div id="u-wrap"><label for="u" data-i18n="try_url">عنوان المتجر</label>
+ <input id="u" type="text" dir="ltr" placeholder="https://shop.example.com" autocomplete="off"></div>
+ <div id="dyn"></div>
+ <p class="fine" id="help"></p>
+ <p class="callout" id="other-note" hidden data-i18n="try_other">لا يوجد سحب مباشر لهذه المنصة. صدّر الطلبات من لوحة متجرك بصيغة CSV وارفعها من تبويب «ارفع ملفاتك».</p>
  <p class="fine" data-i18n="try_c_opt">اختياري: ارفع تسويات البوابة وCOD لمطابقة كاملة (نفس خانات تبويب الرفع).</p>
  <button class="btn" type="button" id="run-co" data-i18n="try_run2">اربط وافحص</button>
 </div>

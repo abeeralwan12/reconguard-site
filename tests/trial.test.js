@@ -126,7 +126,7 @@ test('try-connect: validation and ssrf refusals (no network)', async () => {
   store._mem._reset();
   assert.equal((await call({ platform: 'woocommerce', url: '', key: CK, secret: CS })).body.error, 'URL_INVALID');
   assert.equal((await call({ platform: 'woocommerce', url: 'https://x.com', key: 'bad', secret: CS })).body.error, 'KEYS_INVALID');
-  assert.equal((await call({ platform: 'magento', url: 'https://x.com' })).body.error, 'PLATFORM_UNSUPPORTED');
+  assert.equal((await call({ platform: 'opencart', url: 'https://x.com' })).body.error, 'PLATFORM_UNSUPPORTED');
   assert.equal((await call({ platform: 'woocommerce', url: 'http://shop.example.com', key: CK, secret: CS })).body.error, 'HTTPS_REQUIRED');
   assert.equal((await call({ platform: 'woocommerce', url: 'https://169.254.169.254', key: CK, secret: CS })).body.error, 'HOST_NOT_ALLOWED');
   assert.equal((await call({ platform: 'shopify', url: 'https://shop.example.com', token: 'shpat_' + 'a'.repeat(32) })).body.error, 'USE_MYSHOPIFY_DOMAIN');

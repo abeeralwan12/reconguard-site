@@ -1,6 +1,9 @@
 /* Free scan page. Upload path runs entirely in the browser; connect path posts keys to /api/try-connect (not stored). XSS-safe: textContent only. */
 (function () {
   var EN = {
+    try_other: 'There is no direct pull for this platform. Export your orders from the store dashboard as CSV and upload them from the “Upload your files” tab.',
+    try_salla_help: 'Salla Partners → your app → Access token (scope: orders.read). The token belongs to the store that installed the app.', try_zid_help: 'Zid: create an app with orders.read, then paste the Authorization token and the X-Manager-Token of the store.', try_mag_help: 'Magento: System → Integrations → add an integration with the Sales → Operations → Orders resource, then copy the Access Token. Use the store address.', try_bc_help: 'BigCommerce: Settings → API accounts → create with Orders read-only. The store hash is the code in https://api.bigcommerce.com/stores/HASH/.', try_wix_help: 'Wix: create an API key with Read Orders permission (Account settings → API keys) and paste your Site ID.', try_ps_help: 'PrestaShop: Advanced Parameters → Webservice → add a key with GET on orders and currencies, and enable the webservice.',
+    try_err_NOT_MAGENTO: 'No Magento REST API found at this address.', try_err_NOT_PRESTASHOP: 'No PrestaShop webservice found at this address.', try_err_PLATFORM_RATE_LIMITED: 'The platform is rate limiting requests. Try again in a minute.', try_err_PLATFORM_UNSUPPORTED: 'This platform has no direct pull. Use the CSV upload.',
     try_err_URL_INVALID: 'The store address is not valid.', try_err_HTTPS_REQUIRED: 'The address must start with https.', try_err_PORT_NOT_ALLOWED: 'That port is not allowed.', try_err_HOST_NOT_ALLOWED: 'That address is not allowed.', try_err_KEYS_INVALID: 'The key format is not valid.', try_err_STORE_AUTH_FAILED: 'The store rejected the key. Check it has read permission.', try_err_NOT_WOOCOMMERCE: 'No WooCommerce API found at this address.', try_err_NOT_SHOPIFY: 'No Shopify store found at this address.', try_err_USE_MYSHOPIFY_DOMAIN: 'Use the store address that ends with myshopify.com.', try_err_RATE_LIMITED: 'Too many attempts. Try again in an hour.', try_err_TIMEOUT: 'The store timed out.', try_err_REDIRECT_BLOCKED: 'The store redirected to another address. Use the final address.', try_err_RESPONSE_TOO_LARGE: 'The response was too large.', try_err_other: 'Could not pull the orders. Check the details and try again.',
     try_k: 'Free scan', try_h: 'See where your store is losing money', try_sub: 'Pick a method. Results in minutes, and nothing of your data or keys is stored.',
     try_t1: 'Upload your files', try_t2: 'Connect your store', try_u_h: 'The scan runs in your browser',
@@ -21,6 +24,9 @@
     ty_STUCK_PENDING: 'Stuck pending', ty_PAID_THEN_CANCELLED: 'Paid then cancelled', ty_NO_TRANSACTION_ID: 'Paid without transaction id', ty_DUPLICATE_ORDER_SUSPECT: 'Suspected duplicate order', ty_COD_FAILURE_RATE: 'High COD failure rate', ty_HIGH_REFUND_RATE: 'High refund rate'
   };
   var AR = {
+    try_other: 'لا يوجد سحب مباشر لهذه المنصة. صدّر الطلبات من لوحة متجرك بصيغة CSV وارفعها من تبويب «ارفع ملفاتك».',
+    try_salla_help: 'سلة (Salla Partners) ← تطبيقك ← Access token بصلاحية orders.read. الرمز يخص المتجر الذي ثبّت التطبيق.', try_zid_help: 'زد: أنشئ تطبيقاً بصلاحية orders.read ثم الصق رمز Authorization ورمز X-Manager-Token للمتجر.', try_mag_help: 'Magento: System ← Integrations ← أضف تكاملاً بصلاحية Sales ← Operations ← Orders ثم انسخ Access Token. استخدم عنوان المتجر.', try_bc_help: 'BigCommerce: Settings ← API accounts ← أنشئ حساباً بصلاحية Orders للقراءة فقط. الـstore hash هو الجزء الموجود في https://api.bigcommerce.com/stores/HASH/.', try_wix_help: 'Wix: أنشئ API key بصلاحية Read Orders (إعدادات الحساب ← API keys) والصق Site ID.', try_ps_help: 'PrestaShop: Advanced Parameters ← Webservice ← أضف مفتاحاً بصلاحية GET على orders وcurrencies وفعّل الخدمة.',
+    try_err_NOT_MAGENTO: 'لم نجد Magento REST API على هذا العنوان.', try_err_NOT_PRESTASHOP: 'لم نجد webservice لـPrestaShop على هذا العنوان.', try_err_PLATFORM_RATE_LIMITED: 'المنصة تحدّ الطلبات. حاول بعد دقيقة.', try_err_PLATFORM_UNSUPPORTED: 'لا يوجد سحب مباشر لهذه المنصة. استخدم رفع CSV.',
     try_err_other: 'تعذّر سحب الطلبات. تحقق من البيانات وحاول مجدداً.',
     try_err_files: 'اختر ملف الطلبات أولاً.', try_err_csv: 'تعذّرت قراءة الملف: ', try_err_fill: 'أدخل عنوان المتجر والمفتاح.',
     try_running: 'جارٍ الفحص…', k_orders: 'طلبات مفحوصة', k_find: 'ملاحظات', k_amt: 'المبلغ المعنيّ', k_set: 'تسويات مطابَقة', k_cod: 'شحنات COD',
@@ -42,7 +48,6 @@
   $('tab-upload').onclick = function () { show('upload'); history.replaceState(null, '', '#upload'); };
   $('tab-connect').onclick = function () { show('connect'); history.replaceState(null, '', '#connect'); };
   show(location.hash === '#connect' ? 'connect' : 'upload');
-  $('pf').onchange = function () { var s = $('pf').value === 'shopify'; $('g-woo').hidden = s; $('g-shop').hidden = !s; };
 
   function readFile(inp) {
     return new Promise(function (res, rej) {
@@ -106,18 +111,43 @@
     }).catch(function (e) { err(t('try_err_csv') + e.message); }).then(function () { busy(b, false); });
   };
 
+  var PLAT = {
+    woocommerce: { url: 1, f: [['key', 'Consumer key', 'ck_...'], ['secret', 'Consumer secret', 'cs_...']], help: 'try_woo_help' },
+    shopify: { url: 1, f: [['token', 'Admin API access token', 'shpat_...']], help: 'try_shop_help' },
+    salla: { url: 0, f: [['token', 'Access token', '']], help: 'try_salla_help' },
+    zid: { url: 0, f: [['token', 'Authorization token', ''], ['manager', 'X-Manager-Token', '']], help: 'try_zid_help' },
+    magento: { url: 1, f: [['token', 'Integration access token', '']], help: 'try_mag_help' },
+    bigcommerce: { url: 0, f: [['storeHash', 'Store hash', 'abc123'], ['token', 'API access token', '']], help: 'try_bc_help' },
+    wix: { url: 0, f: [['siteId', 'Site ID', '00000000-0000-0000-0000-000000000000'], ['token', 'API key', '']], help: 'try_wix_help' },
+    prestashop: { url: 1, f: [['key', 'Webservice key', '']], help: 'try_ps_help' },
+    other: { url: 0, f: [], help: null }
+  };
+  function drawFields() {
+    var p = PLAT[$('pf').value], d = $('dyn'); d.textContent = '';
+    $("u-wrap").hidden = !p.url;
+    p.f.forEach(function (f) {
+      var w = document.createElement('div'), l = document.createElement('label'), i = document.createElement('input');
+      l.textContent = f[1]; l.htmlFor = 'f_' + f[0]; i.id = 'f_' + f[0]; i.type = 'password'; i.dir = 'ltr'; i.placeholder = f[2]; i.autocomplete = 'off'; i.setAttribute('data-k', f[0]);
+      w.appendChild(l); w.appendChild(i); d.appendChild(w);
+    });
+    $('help').textContent = p.help ? t(p.help) : '';
+    $('other-note').hidden = $('pf').value !== 'other'; $('run-co').hidden = $('pf').value === 'other';
+  }
+  $('pf').onchange = drawFields; drawFields();
+  document.addEventListener('rg:lang', function () { $('help').textContent = PLAT[$('pf').value].help ? t(PLAT[$('pf').value].help) : ''; });
+
   $('run-co').onclick = function () {
-    var b = $('run-co'), pf = $('pf').value, url = $('u').value.trim();
-    var body = { platform: pf, url: url };
-    if (pf === 'shopify') body.token = $('tk').value.trim(); else { body.key = $('ck').value.trim(); body.secret = $('cs').value.trim(); }
-    if (!url || !(body.token || (body.key && body.secret))) return err(t('try_err_fill'));
+    var b = $('run-co'), pf = $('pf').value, p = PLAT[pf], body = { platform: pf }, ok = true;
+    if (p.url) { body.url = $('u').value.trim(); if (!body.url) ok = false; }
+    document.querySelectorAll('#dyn input').forEach(function (i) { body[i.getAttribute('data-k')] = i.value.trim(); if (!i.value.trim()) ok = false; });
+    if (!ok) return err(t('try_err_fill'));
     busy(b, true); var old = b.textContent; b.textContent = t('try_running'); $('try-err').textContent = '';
     Promise.all([fetch('/api/try-connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }), readFile($('f-set')), readFile($('f-cod'))])
       .then(function (x) {
-        if (!x[0].ok) { var c = x[0].j && x[0].j.error; var k = 'try_err_' + c; var m = window.RGI[window.RG_LANG === 'en' ? 'EN' : 'AR'][k]; return err(m || t('try_err_other')); }
+        if (!x[0].ok) { var c = x[0].j && x[0].j.error; var m = window.RGI[window.RG_LANG === 'en' ? 'EN' : 'AR']['try_err_' + c]; return err(m || t('try_err_other')); }
         try { done(run(x[0].j.orders, x[1], x[2])); } catch (e) { err(t('try_err_csv') + e.message); }
       }).catch(function () { err(t('try_err_other')); })
-      .then(function () { busy(b, false); b.textContent = old; $('ck').value = $('cs').value = $('tk').value = ''; });
+      .then(function () { busy(b, false); b.textContent = old; document.querySelectorAll('#dyn input').forEach(function (i) { i.value = ''; }); });
   };
 
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }

@@ -221,3 +221,4 @@ nav.links a{white-space:nowrap}
 .hero3d .copy h1{font-size:clamp(30px,4.2vw,52px);text-wrap:balance}
 .kpis>div{display:flex;flex-direction:column;gap:2px}.kpis small{display:block;color:var(--muted)}.kpis b{font-size:22px}
 [data-l=en]{display:none}html[lang=en] [data-l=en]{display:block}html[lang=en] [data-l=ar]{display:none}
+[hidden]{display:none!important}
