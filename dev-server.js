@@ -5,6 +5,7 @@ const PORT = process.env.PORT || 3000;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/sitemap.xml') u.pathname = '/api/sitemap'; if (u.pathname === '/robots.txt') u.pathname = '/api/robots';
   if (u.pathname.startsWith('/api/')) {
     const name = path.basename(u.pathname).replace(/[^a-z-]/g, '');
     const f = path.join(__dirname, 'api', name + '.js');
@@ -17,6 +18,7 @@ http.createServer(async (req, res) => {
     res.status = (c) => { res.statusCode = c; return res; };
     return h(req, res);
   }
+  if (u.pathname === '/sitemap.xml') u.pathname = '/api/sitemap'; if (u.pathname === '/robots.txt') u.pathname = '/api/robots';
   let p = u.pathname === '/' ? '/index' : u.pathname;
   let file = path.join(__dirname, 'public', p);
   if (!path.extname(file)) file += '.html';

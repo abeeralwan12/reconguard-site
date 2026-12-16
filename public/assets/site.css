@@ -222,3 +222,11 @@ nav.links a{white-space:nowrap}
 .kpis>div{display:flex;flex-direction:column;gap:2px}.kpis small{display:block;color:var(--muted)}.kpis b{font-size:22px}
 [data-l=en]{display:none}html[lang=en] [data-l=en]{display:block}html[lang=en] [data-l=ar]{display:none}
 [hidden]{display:none!important}
+
+.wa{position:fixed;inset-block-end:76px;inset-inline-start:16px;width:52px;height:52px;border-radius:50%;background:#25D366;color:#073B1C;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:40}
+.wa:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(min-width:900px){.wa{inset-block-end:24px}}
+.leadbox{margin-top:18px;padding:16px;border:1px solid var(--line,#24324f);border-radius:14px;background:var(--panel,#111B31)}
+.leadbox label.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:8px 0}
+.leadbox label.chk input{width:auto;margin-top:4px}
+.funnel{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}.funnel div{flex:1 1 130px;padding:12px;border:1px solid #24324f;border-radius:12px}.funnel small{display:block;color:#93a0bd}.funnel b{font-size:22px}

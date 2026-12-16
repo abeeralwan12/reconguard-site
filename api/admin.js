@@ -20,7 +20,14 @@ module.exports = async (req, res) => {
         const mine = sales.filter((s) => s.code === c);
         affs.push({ code: c, name: a.name, email: a.email, wallet: a.wallet, status: a.status, clicks: Number(await kv().get(`clicks:${c}`)) || 0, totals: summarize(mine, now) });
       }
+      const days = []; for (let i = 0; i < 30; i++) days.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
+      const EV = ['view', 'try_start', 'try_done', 'lead', 'buy_click', 'aff_signup'], funnel = {};
+      for (const e of EV) { funnel[e] = 0; for (const d of days) funnel[e] += Number(await kv().get(`ev:${e}:${d}`)) || 0; }
+      const leads = [];
+      for (const h of (await kv().smembers('leads')).slice(0, 500)) { const l = await getJson(`lead:${h}`); if (l) leads.push(l); }
+      leads.sort((x, y) => y.ts - x.ts);
       return send(res, 200, {
+        funnel, leads,
         percent: cfg.commissionPercent, minPayoutUsd: cfg.minPayoutCents / 100, affiliates: affs,
         sales: sales.slice(0, 300).map((s) => ({ ...s, effective: effectiveStatus(s, now) })),
       });

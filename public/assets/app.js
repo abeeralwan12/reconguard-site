@@ -22,13 +22,32 @@
       }
     }
   }
-  window.RG = { ref: currentRef };
+  function ev(e) { try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: e }), keepalive: true }).catch(function () {}); } catch (x) {} }
+  window.RG = { ref: currentRef, ev: ev };
+  if (location.pathname === '/' || location.pathname === '/index') ev('view');
+  var D = { ar: { wa_l: 'تواصل عبر واتساب', wa_m: 'مرحباً، أريد الاستفسار عن ReconGuard', vid_h: 'شاهده يعمل في دقيقة', inst_h: 'تفضّل أن نثبّته لك؟', inst_p: 'نجهّز الخادم ونثبّت النظام ونربط متجرك بدلاً عنك. راسلنا لنتفق على التفاصيل والسعر.', inst_b: 'اطلب التثبيت' },
+    en: { wa_l: 'Chat on WhatsApp', wa_m: 'Hello, I have a question about ReconGuard', vid_h: 'See it work in a minute', inst_h: 'Prefer us to install it for you?', inst_p: 'We prepare the server, install the system and connect your store for you. Message us to agree the details and price.', inst_b: 'Request installation' } };
+  if (window.RGI) { Object.keys(D.ar).forEach(function (k) { window.RGI.AR[k] = D.ar[k]; window.RGI.EN[k] = D.en[k]; }); }
+  function extras(c) {
+    var T = function (k) { return window.t ? window.t(k) : k; };
+    var wa = document.getElementById('wa');
+    if (c.whatsapp) {
+      if (!wa) { wa = document.createElement('a'); wa.id = 'wa'; wa.className = 'wa'; wa.target = '_blank'; wa.rel = 'noopener'; wa.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>'; document.body.appendChild(wa); }
+      wa.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(T('wa_m')); wa.setAttribute('aria-label', T('wa_l'));
+    }
+    var v = document.getElementById('video-sec');
+    if (v && c.videoUrl) { v.hidden = false; var f = document.getElementById('video-frame'); if (f && !f.src) f.src = c.videoUrl; }
+    var i = document.getElementById('install-sec');
+    if (i && c.installOffer) { i.hidden = false; var b = document.getElementById('install-btn'); if (b) b.href = c.whatsapp ? 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(T('inst_b')) : 'mailto:' + (c.supportEmail || ''); }
+    var f2 = document.querySelector('footer .wrap > div'); if (f2 && c.legalEntity && !document.getElementById('ent')) { var s = document.createElement('div'); s.id = 'ent'; s.className = 'fine'; s.textContent = c.legalEntity; f2.appendChild(s); }
+  }
 
   function fill(c) {
     document.querySelectorAll('[data-price]').forEach(function (el) { if (c.priceText) el.textContent = c.priceText; });
     document.querySelectorAll('[data-percent]').forEach(function (el) { el.textContent = c.commissionPercent; });
     document.querySelectorAll('[data-hold]').forEach(function (el) { el.textContent = c.holdDays; });
     document.querySelectorAll('[data-minpay]').forEach(function (el) { el.textContent = c.minPayoutUsd; });
+    extras(c);
     document.querySelectorAll('[data-support]').forEach(function (el) { if (c.supportEmail) { el.textContent = c.supportEmail; el.href = 'mailto:' + c.supportEmail; } });
   }
   var CFG = null;
@@ -38,7 +57,7 @@
   document.querySelectorAll('[data-buy]').forEach(function (btn) {
     var err = document.getElementById('buy-err');
     btn.addEventListener('click', function () {
-      btn.disabled = true; if (err) err.textContent = '';
+      btn.disabled = true; if (err) err.textContent = ''; ev('buy_click');
       fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: currentRef() }) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
