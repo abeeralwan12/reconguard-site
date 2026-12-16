@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B14"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"><title data-title-en="Affiliates — ReconGuard">برنامج المسوّقين — ReconGuard</title><meta name="description" content="اربح عمولة على كل بيع لـ ReconGuard عبر رابطك الخاص."></head>
+<body><header class="top"><div class="wrap"><a class="brand" href="/"><b>R</b>ReconGuard</a><nav class="links" aria-label="Main"><a class="opt" href="/#pain" data-i18n="n_pain">المشكلة</a><a class="opt" href="/#how" data-i18n="n_how">كيف يعمل</a><a class="opt" href="/#gateways" data-i18n="n_gw">البوابات</a><a class="opt" href="/#compare" data-i18n="n_cmp">المقارنة</a><a class="opt" href="/affiliate" data-i18n="n_aff">للمسوّقين</a><a href="/try" data-i18n="n_try">جرّب مجاناً</a></nav><button class="lang" id="lang" type="button" aria-label="Language">EN</button><a class="btn sm" href="/#buy" data-i18n="n_buy">اشترِ</a></div></header>
+<main><section><div class="wrap">
+<div class="grid2" style="align-items:start">
+ <div>
+  <h1 style="font-size:clamp(28px,4.4vw,42px)"><span class="num"><span data-percent>15</span>%</span> عمولة على كل بيع</h1>
+  <p class="lead">سجّل، خذ رابطك، وشارك. كل مشتر يصل عبر رابطك خلال <span class="num">90</span> يوماً يُحتسب لك.</p>
+  <ul class="tick">
+    <li>العمولة <span class="num"><span data-percent>15</span>%</span> من المبلغ الذي نستلمه فعلاً بعد رسوم Getly. على سعر <span class="num">3,699</span> دولار تقارب <span class="num">$550</span> للبيعة قبل خصم رسوم Getly.</li>
+    <li>تصبح العمولة قابلة للدفع بعد <span class="num" data-hold>14</span> يوماً من الشراء (فترة الاسترداد).</li>
+    <li>الدفع بعملة USDT على شبكة BNB Smart Chain، والحد الأدنى <span class="num">$<span data-minpay>10</span></span>.</li>
+    <li>لا تُحتسب عمولة على الاسترداد، ولا على الشراء لنفسك.</li>
+    <li>لوحتك تعرض الزيارات والمبيعات والمبلغ المعلّق والمستحق والمدفوع.</li>
+  </ul>
+  <p class="callout" style="margin-top:18px"><b>طريقتان للتتبع:</b> رابطنا (يُحاسَب من هذا الموقع، وهو الأدق) أو رابط الإحالة الأصلي في Getly إن كنت مسجلاً هناك. اختر واحداً لكل حملة حتى لا يختلط التتبع.</p>
+ </div>
+ <div class="card" id="reg-card">
+  <h2 style="font-size:22px">سجّل الآن</h2>
+  <form id="reg" novalidate>
+   <label for="n">الاسم</label><input id="n" type="text" autocomplete="name" required maxlength="60">
+   <label for="e">البريد الإلكتروني</label><input id="e" class="ltr" type="email" autocomplete="email" required>
+   <label for="w">محفظة USDT على BNB Smart Chain <span class="fine">(اختياري الآن، مطلوبة قبل الدفع)</span></label><input id="w" class="ltr" type="text" placeholder="0x…" autocomplete="off">
+   <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input id="a" type="checkbox" style="margin-top:8px"> <span>أوافق على <a href="/terms#affiliate" target="_blank" rel="noopener">شروط برنامج المسوّقين</a>.</span></label>
+   <p class="err" id="err" role="alert"></p>
+   <button class="btn" type="submit" style="width:100%">أنشئ رابطي</button>
+  </form>
+  <div id="done" hidden>
+   <h2 style="font-size:22px">تم إنشاء حسابك</h2>
+   <p class="callout"><b>احفظ هذا الآن.</b> مفتاح لوحتك يظهر مرة واحدة ولا يمكن استرجاعه.</p>
+   <label>رابطك للمشاركة</label><div class="copybox"><input id="l1" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l1">نسخ</button></div>
+   <label>رابط لوحتك السرّي</label><div class="copybox"><input id="l2" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l2">نسخ</button></div>
+   <p style="margin-top:16px"><a class="btn" id="go" href="#">افتح لوحتي</a></p>
+  </div>
+ </div>
+</div></div></section></main>
+<footer><div class="wrap"><div data-i18n="f_copy">© ReconGuard. جميع الحقوق محفوظة.</div><div><a href="/terms" data-i18n="f_terms">الشروط</a> &nbsp; <a href="/privacy" data-i18n="f_priv">الخصوصية</a> &nbsp; <a href="/refund" data-i18n="f_refund">الاسترداد</a> &nbsp; <a data-support href="#" data-i18n="f_support">الدعم</a></div></div></footer>
+<script src="/assets/i18n.js"></script><script src="/assets/pages-i18n.js"></script><script src="/assets/app.js"></script>
+<script>
+(function(){
+ var T=function(k){return window.t?window.t(k):k};var f=document.getElementById('reg'),err=document.getElementById('err');
+ var M=function(c){return window.RGI&&(window.RG_LANG==='en'?window.RGI.EN:window.RGI.AR)['af_e_'+c]};
+ f.addEventListener('submit',function(ev){ev.preventDefault();err.textContent='';
+  var b=f.querySelector('button');b.disabled=true;
+  fetch('/api/affiliate-register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value,email:e.value,wallet:w.value,agree:a.checked})})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+    b.disabled=false;
+    if(!x.ok){err.textContent=M(x.j.error)||T('af_e_fail');return}
+    var base=location.origin;
+    l1.value=base+'/?ref='+x.j.code;
+    var dash=base+'/dashboard#code='+x.j.code+'&key='+x.j.key;
+    l2.value=dash;go.href=dash;
+    f.hidden=true;done.hidden=false;
+  }).catch(function(){b.disabled=false;err.textContent=T('af_e_net')});
+ });
+ document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){var i=document.getElementById(btn.dataset.copy);i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')};var t=btn.textContent;btn.textContent=T('copied');setTimeout(function(){btn.textContent=t},1500)})});
+})();
+</script></body></html>

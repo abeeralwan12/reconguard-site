@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B14"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"><title data-title-en="Affiliate dashboard — ReconGuard">لوحة المسوّق — ReconGuard</title><meta name="robots" content="noindex"></head>
+<body><header class="top"><div class="wrap"><a class="brand" href="/"><b>R</b>ReconGuard</a><nav class="links" aria-label="Main"><a class="opt" href="/#pain" data-i18n="n_pain">المشكلة</a><a class="opt" href="/#how" data-i18n="n_how">كيف يعمل</a><a class="opt" href="/#gateways" data-i18n="n_gw">البوابات</a><a class="opt" href="/#compare" data-i18n="n_cmp">المقارنة</a><a class="opt" href="/affiliate" data-i18n="n_aff">للمسوّقين</a><a href="/try" data-i18n="n_try">جرّب مجاناً</a></nav><button class="lang" id="lang" type="button" aria-label="Language">EN</button><a class="btn sm" href="/#buy" data-i18n="n_buy">اشترِ</a></div></header>
+<main><section><div class="wrap">
+ <div id="login" class="card" style="max-width:520px" hidden>
+  <h1 style="font-size:26px">دخول لوحة المسوّق</h1>
+  <form id="lf"><label for="c">الكود</label><input id="c" class="ltr" type="text" autocomplete="off">
+  <label for="k">المفتاح السرّي</label><input id="k" class="ltr" type="password" autocomplete="off">
+  <p class="err" id="lerr" role="alert"></p><button class="btn" type="submit">دخول</button></form>
+ </div>
+ <div id="main" hidden>
+  <h1 style="font-size:28px">مرحباً <span id="nm"></span></h1>
+  <label>رابطك للمشاركة</label><div class="copybox"><input id="ln" class="ltr" readonly><button class="btn ghost" id="cp" type="button">نسخ</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-bottom:18px"><h3>محفظة الدفع (USDT — BNB Smart Chain)</h3>
+   <form id="wf" class="copybox"><input id="wl" class="ltr" type="text" placeholder="0x…" autocomplete="off"><button class="btn ghost" type="submit">حفظ</button></form>
+   <p class="err" id="werr" role="status"></p>
+   <p class="fine">تُدفع العمولات المستحقة (الحد الأدنى <span class="num">$<span id="minp"></span></span>) في الأول والخامس عشر من كل شهر تقريباً.</p></div>
+  <h3>آخر المبيعات</h3>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>المشتري</th><th>الحالة</th><th>العمولة</th><th>تصبح مستحقة</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="fine" id="empty" hidden>لا توجد مبيعات بعد. شارك رابطك.</p>
+ </div>
+</div></section></main>
+<footer><div class="wrap"><div data-i18n="f_copy">© ReconGuard. جميع الحقوق محفوظة.</div><div><a href="/terms" data-i18n="f_terms">الشروط</a> &nbsp; <a href="/privacy" data-i18n="f_priv">الخصوصية</a> &nbsp; <a href="/refund" data-i18n="f_refund">الاسترداد</a> &nbsp; <a data-support href="#" data-i18n="f_support">الدعم</a></div></div></footer>
+<script src="/assets/i18n.js"></script><script src="/assets/pages-i18n.js"></script><script src="/assets/app.js"></script>
+<script>
+(function(){
+ var T=function(k){return window.t?window.t(k):k};var S=function(s){return s==='no_affiliate'?'—':(T('st_'+s)||s)};
+ var usd=function(c){return '$'+(c/100).toFixed(2)};
+ var dt=function(t){return new Date(t).toLocaleDateString(window.RG_LANG==='en'?'en-GB':'ar-EG-u-nu-latn')};
+ var hp=new URLSearchParams(location.hash.slice(1));
+ var code=hp.get('code')||'',key=hp.get('key')||'';
+ try{ if(code&&key){sessionStorage.setItem('rg_aff',JSON.stringify({code:code,key:key}));history.replaceState(null,'',location.pathname)} else {var s=JSON.parse(sessionStorage.getItem('rg_aff')||'null');if(s){code=s.code;key=s.key}} }catch(e){}
+ function api(opt){opt=opt||{};opt.headers=Object.assign({'x-aff-code':code,'x-aff-key':key,'Content-Type':'application/json'},opt.headers||{});return fetch('/api/affiliate-stats',opt).then(function(r){return r.json().then(function(j){return{ok:r.ok,s:r.status,j:j}})})}
+ function kpi(l,v){var d=document.createElement('div');d.className='kpi';var s=document.createElement('small');s.textContent=l;var b=document.createElement('b');b.className='num';b.textContent=v;d.append(s,b);return d}
+ function load(){api().then(function(x){
+  if(!x.ok){login.hidden=false;main.hidden=true;if(code||key)lerr.textContent=T('d_bad');return}
+  login.hidden=true;main.hidden=false;nm.textContent=x.j.name;ln.value=location.origin+'/?ref='+x.j.code;wl.value=x.j.wallet||'';minp.textContent=x.j.minPayoutUsd;
+  var k=document.getElementById('kpis');k.replaceChildren(kpi(T('d_k1'),x.j.clicks),kpi(T('d_k2'),x.j.checkouts),kpi(T('d_k3'),x.j.sales),kpi(T('d_k4'),usd(x.j.totals.pendingCents)),kpi(T('d_k5'),usd(x.j.totals.approvedCents)),kpi(T('d_k6'),usd(x.j.totals.paidCents)));
+  var tb=document.getElementById('rows');tb.replaceChildren();
+  x.j.recent.forEach(function(r){var tr=document.createElement('tr');
+   [dt(r.date),r.buyer,null,usd(r.commissionCents),r.status==='pending'?dt(r.payableAt):'—'].forEach(function(v,i){var td=document.createElement('td');if(i===2){var p=document.createElement('span');p.className='pill '+r.status;p.textContent=S(r.status);td.appendChild(p)}else{td.textContent=v;if(i!==1)td.className='num'}tr.appendChild(td)});tb.appendChild(tr)});
+  empty.hidden=x.j.recent.length>0;
+ })}
+ lf.addEventListener('submit',function(e){e.preventDefault();code=c.value.trim().toLowerCase();key=k.value.trim();try{sessionStorage.setItem('rg_aff',JSON.stringify({code:code,key:key}))}catch(_){}load()});
+ wf.addEventListener('submit',function(e){e.preventDefault();werr.className='err';werr.textContent='';api({method:'POST',body:JSON.stringify({wallet:wl.value})}).then(function(x){if(x.ok){werr.className='okmsg';werr.textContent=T('d_saved')}else werr.textContent=T('d_wbad')})});
+ cp.addEventListener('click',function(){ln.select();try{navigator.clipboard.writeText(ln.value)}catch(e){document.execCommand('copy')};cp.textContent=T('copied');setTimeout(function(){cp.textContent=T('copy')},1500)});
+ document.addEventListener('rg:lang',function(){if(!main.hidden)load()});
+ load();
+})();
+</script></body></html>

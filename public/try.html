@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B14"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css">
+<title data-title-en="Free scan — ReconGuard">فحص مجاني — ReconGuard</title>
+<meta name="description" content="Scan your store for fee overcharges, missing payouts and COD shortfalls. Upload CSV files or connect WooCommerce / Shopify. Nothing is stored.">
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><b>R</b>ReconGuard</a><nav class="links" aria-label="Main"><a class="opt" href="/#pain" data-i18n="n_pain">المشكلة</a><a class="opt" href="/#how" data-i18n="n_how">كيف يعمل</a><a class="opt" href="/#gateways" data-i18n="n_gw">البوابات</a><a class="opt" href="/#compare" data-i18n="n_cmp">المقارنة</a><a class="opt" href="/affiliate" data-i18n="n_aff">للمسوّقين</a><a href="/try" data-i18n="n_try">جرّب مجاناً</a></nav><button class="lang" id="lang" type="button" aria-label="Language">EN</button><a class="btn sm" href="/#buy" data-i18n="n_buy">اشترِ</a></div></header>
+<main><section><div class="wrap" style="max-width:920px">
+<span class="kicker" data-i18n="try_k">فحص مجاني</span>
+<h1 style="font-size:clamp(28px,4vw,44px);margin:6px 0 10px" data-i18n="try_h">شاهد أين يتسرّب المال في متجرك</h1>
+<p class="lead" data-i18n="try_sub">اختر طريقة. النتيجة في دقائق، ولا يُحفظ شيء من بياناتك أو مفاتيحك.</p>
+
+<div class="chips" role="tablist" id="tabs">
+ <button type="button" role="tab" id="tab-upload" aria-pressed="true" data-i18n="try_t1">ارفع ملفاتك</button>
+ <button type="button" role="tab" id="tab-connect" aria-pressed="false" data-i18n="try_t2">اربط متجرك</button>
+</div>
+
+<div class="card" id="p-upload">
+ <h2 style="font-size:22px" data-i18n="try_u_h">الفحص داخل متصفحك</h2>
+ <p class="fine" data-i18n="try_u_p">الملفات لا تغادر جهازك. الطلبات وحدها تكفي لفحوص المتجر، وإضافة التسويات وCOD تفتح المطابقة الكاملة.</p>
+ <label for="f-orders"><span data-i18n="try_f_o">ملف الطلبات (مطلوب)</span></label>
+ <input type="file" id="f-orders" accept=".csv,text/csv">
+ <label for="f-set"><span data-i18n="try_f_s">تسويات البوابة (اختياري)</span></label>
+ <input type="file" id="f-set" accept=".csv,text/csv">
+ <label for="f-cod"><span data-i18n="try_f_c">تحويلات شركة الشحن COD (اختياري)</span></label>
+ <input type="file" id="f-cod" accept=".csv,text/csv">
+ <div class="grid2">
+  <div><label for="c-pct" data-i18n="try_pct">نسبة الرسوم في عقدك %</label><input id="c-pct" type="number" step="0.01" min="0" max="30" value="2.9"></div>
+  <div><label for="c-fix" data-i18n="try_fix">رسم ثابت لكل عملية</label><input id="c-fix" type="number" step="0.01" min="0" value="0"></div>
+  <div><label for="c-gw" data-i18n="try_gw">عقود حسب البوابة (اختياري)</label><input id="c-gw" type="text" dir="ltr" placeholder="tabby=6.5, tamara=6, mada=1.5" data-i18n-ph="try_gw_ph"></div>
+  <div><label for="c-sla" data-i18n="try_sla">مهلة تحويل COD (أيام)</label><input id="c-sla" type="number" min="1" max="60" value="7"></div>
+ </div>
+ <p class="fine"><span data-i18n="try_samp">لا تملك ملفات الآن؟</span> <a href="#" id="dl-sample" data-i18n="try_dl">حمّل ملفات تجريبية</a> · <a href="#" id="dl-tpl" data-i18n="try_tpl">أعمدة الملفات المطلوبة</a></p>
+ <button class="btn" type="button" id="run-up" data-i18n="try_run">ابدأ الفحص</button>
+</div>
+
+<div class="card" id="p-connect" hidden>
+ <h2 style="font-size:22px" data-i18n="try_c_h">اربط المتجر وسنسحب الطلبات</h2>
+ <p class="fine" data-i18n="try_c_p">نقرأ آخر 500 طلب بمفتاح قراءة فقط ونفحصها فوراً. المفتاح يُستخدم لهذا الطلب ولا يُخزَّن ولا يُسجَّل. بعد الفحص يمكنك حذفه من لوحة متجرك.</p>
+ <label for="pf" data-i18n="try_pf">المنصة</label>
+ <select id="pf"><option value="woocommerce">WooCommerce</option><option value="shopify">Shopify</option></select>
+ <label for="u" data-i18n="try_url">عنوان المتجر</label>
+ <input id="u" type="text" dir="ltr" placeholder="https://shop.example.com" autocomplete="off">
+ <div id="g-woo"><div class="grid2">
+  <div><label for="ck">Consumer key</label><input id="ck" type="password" dir="ltr" placeholder="ck_..." autocomplete="off"></div>
+  <div><label for="cs">Consumer secret</label><input id="cs" type="password" dir="ltr" placeholder="cs_..." autocomplete="off"></div>
+ </div><p class="fine" data-i18n="try_woo_help">WooCommerce ← الإعدادات ← متقدم ← REST API ← إضافة مفتاح بصلاحية «قراءة» فقط.</p></div>
+ <div id="g-shop" hidden><label for="tk">Admin API access token</label><input id="tk" type="password" dir="ltr" placeholder="shpat_..." autocomplete="off">
+  <p class="fine" data-i18n="try_shop_help">Shopify ← Settings ← Apps ← Develop apps ← تطبيق بصلاحية read_orders فقط. العنوان يجب أن ينتهي بـ myshopify.com.</p></div>
+ <p class="fine" data-i18n="try_c_opt">اختياري: ارفع تسويات البوابة وCOD لمطابقة كاملة (نفس خانات تبويب الرفع).</p>
+ <button class="btn" type="button" id="run-co" data-i18n="try_run2">اربط وافحص</button>
+</div>
+
+<p class="err" id="try-err" role="alert" style="margin-top:12px"></p>
+<div id="out" hidden>
+ <h2 style="margin-top:28px" data-i18n="try_r_h">نتيجة الفحص</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="callout" id="note"></div>
+ <div id="byType"></div>
+ <h3 style="margin-top:22px" data-i18n="try_list">التفاصيل (أول 200 بنداً)</h3>
+ <div class="tblwrap"><table class="tbl" id="tbl"><thead><tr><th data-i18n="try_th1">النوع</th><th data-i18n="try_th2">الطلب</th><th data-i18n="try_th3">المبلغ</th><th data-i18n="try_th4">السبب</th></tr></thead><tbody></tbody></table></div>
+ <p style="margin-top:14px"><button class="btn ghost" type="button" id="dl-res" data-i18n="try_export">تنزيل النتيجة CSV</button> <a class="btn" href="/#buy" data-i18n="try_buy">احصل على النظام الكامل</a></p>
+ <p class="honest" data-i18n="try_limits">هذا فحص تقديري على البيانات التي قدّمتها فقط. لا يثبت استحقاق استرداد، فالقرار النهائي مع البوابة أو شركة الشحن. غياب النتائج لا يعني غياب التسرب إن كانت الملفات ناقصة.</p>
+</div>
+</div></section></main>
+<footer><div class="wrap"><div data-i18n="f_copy">© ReconGuard. جميع الحقوق محفوظة.</div><div><a href="/terms" data-i18n="f_terms">الشروط</a> &nbsp; <a href="/privacy" data-i18n="f_priv">الخصوصية</a> &nbsp; <a href="/refund" data-i18n="f_refund">الاسترداد</a> &nbsp; <a data-support href="#" data-i18n="f_support">الدعم</a></div></div></footer>
+<script src="/assets/i18n.js"></script><script src="/assets/engine.js"></script><script src="/assets/app.js"></script><script src="/assets/try.js"></script>
+</body></html>

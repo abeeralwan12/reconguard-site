@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B14"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"><title data-title-en="الإدارة — ReconGuard">الإدارة — ReconGuard</title><meta name="robots" content="noindex"></head>
+<body><header class="top"><div class="wrap"><a class="brand" href="/"><b>R</b>ReconGuard</a><nav class="links" aria-label="Main"><a class="opt" href="/#pain" data-i18n="n_pain">المشكلة</a><a class="opt" href="/#how" data-i18n="n_how">كيف يعمل</a><a class="opt" href="/#gateways" data-i18n="n_gw">البوابات</a><a class="opt" href="/#compare" data-i18n="n_cmp">المقارنة</a><a class="opt" href="/affiliate" data-i18n="n_aff">للمسوّقين</a><a href="/try" data-i18n="n_try">جرّب مجاناً</a></nav><a class="btn sm" href="/#buy" data-i18n="n_buy">اشترِ</a></div></header>
+<main><section><div class="wrap">
+ <div id="login" class="card" style="max-width:480px"><form id="lf"><label for="ak">مفتاح الإدارة</label><input id="ak" class="ltr" type="password" autocomplete="off"><p class="err" id="lerr" role="alert"></p><button class="btn" type="submit">دخول</button></form></div>
+ <div id="main" hidden>
+  <p class="fine">نسبة العمولة الحالية: <b class="num"><span id="pc"></span>%</b> · الحد الأدنى للدفع: <b class="num">$<span id="mp"></span></b></p>
+  <h2>المسوّقون</h2>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>الكود</th><th>الاسم / البريد</th><th>المحفظة</th><th>زيارات</th><th>مبيعات</th><th>مستحق</th><th>معلّق</th><th>مدفوع</th><th>إجراء</th></tr></thead><tbody id="aff"></tbody></table></div>
+  <h2 style="margin-top:36px">المبيعات الأخيرة</h2>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>الطلب</th><th>التاريخ</th><th>الكود</th><th>الحالة</th><th>العمولة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="sal"></tbody></table></div>
+  <p class="err" id="aerr" role="alert"></p>
+ </div>
+</div></section></main>
+<script>
+(function(){
+ var K='';var usd=function(c){return '$'+(c/100).toFixed(2)};var dt=function(t){return new Date(t).toLocaleDateString('en-GB')};
+ function api(o){o=o||{};o.headers={'x-admin-key':K,'Content-Type':'application/json'};return fetch('/api/admin',o).then(function(r){return r.json().then(function(j){return{ok:r.ok,s:r.status,j:j}})})}
+ function td(t,cls){var d=document.createElement('td');d.textContent=t;if(cls)d.className=cls;return d}
+ function btn(t,fn){var b=document.createElement('button');b.className='btn ghost';b.style.minHeight='34px';b.style.padding='2px 12px';b.style.fontSize='14px';b.textContent=t;b.addEventListener('click',fn);return b}
+ function post(body){return api({method:'POST',body:JSON.stringify(body)}).then(function(x){aerr.textContent=x.ok?'':'فشل: '+(x.j.error||x.s);load()})}
+ function load(){api().then(function(x){
+  if(!x.ok){login.hidden=false;main.hidden=true;lerr.textContent=x.s===401?'المفتاح غير صحيح.':x.s===429?'محاولات كثيرة.':x.s===503?'ADMIN_KEY غير مضبوط في Vercel.':'خطأ.';return}
+  login.hidden=true;main.hidden=false;pc.textContent=x.j.percent;mp.textContent=x.j.minPayoutUsd;
+  aff.replaceChildren();x.j.affiliates.forEach(function(a){var tr=document.createElement('tr');
+   tr.append(td(a.code,'num'),td(a.name+' — '+a.email),td(a.wallet||'(لا توجد)','num'),td(a.clicks,'num'),td(a.totals.count,'num'),td(usd(a.totals.approvedCents),'num'),td(usd(a.totals.pendingCents),'num'),td(usd(a.totals.paidCents),'num'));
+   var c=document.createElement('td');
+   if(a.totals.approvedCents>0)c.appendChild(btn('تسجيل دفع',function(){var tx=prompt('رقم معاملة التحويل (TxHash) بعد أن حوّلت '+usd(a.totals.approvedCents)+' إلى:\n'+a.wallet);if(tx)post({action:'mark_paid',code:a.code,txHash:tx})}));
+   c.appendChild(btn(a.status==='active'?'إيقاف':'تفعيل',function(){post({action:'set_affiliate_status',code:a.code,status:a.status==='active'?'suspended':'active'})}));
+   tr.appendChild(c);aff.appendChild(tr)});
+  sal.replaceChildren();x.j.sales.forEach(function(s){var tr=document.createElement('tr');
+   tr.append(td(s.orderId,'num'),td(dt(s.createdAt),'num'),td(s.code||'—','num'),td(s.effective),td(usd(s.commissionCents),'num'),td((s.flags||[]).join(', ')));
+   var c=document.createElement('td');
+   if(s.status==='review'){c.appendChild(btn('اعتماد',function(){post({action:'resolve_review',orderId:s.orderId,decision:'approve'})}));c.appendChild(btn('رفض',function(){post({action:'resolve_review',orderId:s.orderId,decision:'reject'})}))}
+   tr.appendChild(c);sal.appendChild(tr)});
+ })}
+ lf.addEventListener('submit',function(e){e.preventDefault();K=ak.value;lerr.textContent='';load()});
+})();
+</script></body></html>
