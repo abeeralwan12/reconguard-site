@@ -1,7 +1,7 @@
 /* Free scan page. Upload path runs entirely in the browser; connect path posts keys to /api/try-connect (not stored). XSS-safe: textContent only. */
 (function () {
   var EN = {
-    lead_h: 'Send me what matters for my store', lead_p: 'Leave your email and we will follow up about your result and how to recover what leaked. Entirely optional.', lead_e: 'Your email', lead_c: 'I agree you may email me about this scan and the system, and I can ask for my data to be deleted at any time.', lead_b: 'Send', lead_ok: 'Thank you. We will be in touch.', lead_bad: 'Enter a valid email and tick the consent box.', lead_fail: 'Could not send. Try again later.',
+    lead_h: 'Send me what matters for my store', lead_p: 'Leave your email and we will follow up about your result and how to recover what leaked. Entirely optional.', lead_e: 'Your email', lead_c: 'I agree you may contact me by email or WhatsApp (if I enter my number) about this scan, the system and its offers, and I can ask for my data to be deleted at any time.', lead_ph: 'WhatsApp number (optional)', lead_phbad: 'Enter the WhatsApp number with country code, e.g. +9665XXXXXXXX.', lead_b: 'Send', lead_ok: 'Thank you. We will be in touch.', lead_bad: 'Enter a valid email and tick the consent box.', lead_fail: 'Could not send. Try again later.',
     try_other: 'There is no direct pull for this platform. Export your orders from the store dashboard as CSV and upload them from the “Upload your files” tab.',
     try_salla_help: 'Salla Partners → your app → Access token (scope: orders.read). The token belongs to the store that installed the app.', try_zid_help: 'Zid: create an app with orders.read, then paste the Authorization token and the X-Manager-Token of the store.', try_mag_help: 'Magento: System → Integrations → add an integration with the Sales → Operations → Orders resource, then copy the Access Token. Use the store address.', try_bc_help: 'BigCommerce: Settings → API accounts → create with Orders read-only. The store hash is the code in https://api.bigcommerce.com/stores/HASH/.', try_wix_help: 'Wix: create an API key with Read Orders permission (Account settings → API keys) and paste your Site ID.', try_ps_help: 'PrestaShop: Advanced Parameters → Webservice → add a key with GET on orders and currencies, and enable the webservice.',
     try_err_NOT_MAGENTO: 'No Magento REST API found at this address.', try_err_NOT_PRESTASHOP: 'No PrestaShop webservice found at this address.', try_err_PLATFORM_RATE_LIMITED: 'The platform is rate limiting requests. Try again in a minute.', try_err_PLATFORM_UNSUPPORTED: 'This platform has no direct pull. Use the CSV upload.',
@@ -25,6 +25,7 @@
     ty_STUCK_PENDING: 'Stuck pending', ty_PAID_THEN_CANCELLED: 'Paid then cancelled', ty_NO_TRANSACTION_ID: 'Paid without transaction id', ty_DUPLICATE_ORDER_SUSPECT: 'Suspected duplicate order', ty_COD_FAILURE_RATE: 'High COD failure rate', ty_HIGH_REFUND_RATE: 'High refund rate'
   };
   var AR = {
+    lead_phbad: 'أدخل رقم واتساب مع رمز الدولة، مثل +9665XXXXXXXX.',
     lead_ok: 'شكراً لك. سنتواصل معك.', lead_bad: 'أدخل بريداً صحيحاً وفعّل خانة الموافقة.', lead_fail: 'تعذّر الإرسال. حاول لاحقاً.',
     try_woo_help: 'WooCommerce ← الإعدادات ← متقدم ← REST API ← أضف مفتاحاً بصلاحية القراءة (Read) فقط.', try_shop_help: 'Shopify ← الإعدادات ← التطبيقات ← تطوير تطبيقات ← تطبيق بصلاحية read_orders فقط. يجب أن ينتهي العنوان بـ myshopify.com.',
     try_other: 'لا يوجد سحب مباشر لهذه المنصة. صدّر الطلبات من لوحة متجرك بصيغة CSV وارفعها من تبويب «ارفع ملفاتك».',
@@ -68,7 +69,7 @@
   function err(m) { $('try-err').textContent = m; $('out').hidden = true; }
 
   function render(res, mode) {
-    last = res; $('out').hidden = false; $('try-err').textContent = '';
+    $('out').hidden = false; $('try-err').textContent = '';
     var tot = {}; res.findings.forEach(function (f) { if (f.amountMinor) tot[f.currency] = (tot[f.currency] || 0) + Math.abs(f.amountMinor); });
     var k = $('kpis'); k.textContent = '';
     function kpi(l, v) { var d = document.createElement('div'); var s = document.createElement('small'); s.textContent = l; var b = document.createElement('b'); b.className = 'num'; b.textContent = v; d.appendChild(s); d.appendChild(b); k.appendChild(d); }
@@ -156,10 +157,12 @@
   };
 
   $('lead-go').onclick = function () {
-    var email = $('lead-email').value.trim(), m = $('lead-msg');
+    var email = $('lead-email').value.trim(), phone = $('lead-phone').value.trim(), m = $('lead-msg');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !$('lead-ok').checked) { m.textContent = t('lead_bad'); return; }
-    fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, consent: true, source: 'scan', lang: window.RG_LANG === 'en' ? 'en' : 'ar' }) })
-      .then(function (r) { m.textContent = t(r.ok ? 'lead_ok' : 'lead_fail'); if (r.ok) $('lead-email').value = ''; }).catch(function () { m.textContent = t('lead_fail'); });
+    var dg = phone.replace(/\D/g, '');
+    if (phone && (!/^\+?[0-9 ()\-]{8,25}$/.test(phone) || dg.length < 8 || dg.length > 15)) { m.textContent = t('lead_phbad'); return; }
+    fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, phone: phone, consent: true, source: 'scan', lang: window.RG_LANG === 'en' ? 'en' : 'ar' }) })
+      .then(function (r) { m.textContent = t(r.ok ? 'lead_ok' : 'lead_fail'); if (r.ok) { $('lead-email').value = ''; $('lead-phone').value = ''; } }).catch(function () { m.textContent = t('lead_fail'); });
   };
 
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }

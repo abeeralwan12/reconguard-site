@@ -8,7 +8,7 @@
   <h2>قمع المبيعات (آخر 30 يوماً)</h2>
   <div class="funnel" id="fun"></div>
   <h2>المهتمون (وافقوا على التواصل) <button class="btn ghost" id="lexp" type="button" style="min-height:34px;padding:2px 12px;font-size:14px">تنزيل CSV</button></h2>
-  <div class="tblwrap"><table class="tbl"><thead><tr><th>البريد</th><th>المصدر</th><th>اللغة</th><th>التاريخ</th></tr></thead><tbody id="lds"></tbody></table></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>البريد</th><th>واتساب</th><th>المصدر</th><th>اللغة</th><th>التاريخ</th></tr></thead><tbody id="lds"></tbody></table></div>
   <h2 style="margin-top:36px">المسوّقون</h2>
   <div class="tblwrap"><table class="tbl"><thead><tr><th>الكود</th><th>الاسم / البريد</th><th>المحفظة</th><th>زيارات</th><th>مبيعات</th><th>مستحق</th><th>معلّق</th><th>مدفوع</th><th>إجراء</th></tr></thead><tbody id="aff"></tbody></table></div>
   <h2 style="margin-top:36px">المبيعات الأخيرة</h2>
@@ -25,7 +25,7 @@
  function post(body){return api({method:'POST',body:JSON.stringify(body)}).then(function(x){aerr.textContent=x.ok?'':'فشل: '+(x.j.error||x.s);load()})}
  function load(){api().then(function(x){
   if(!x.ok){login.hidden=false;main.hidden=true;lerr.textContent=x.s===401?'المفتاح غير صحيح.':x.s===429?'محاولات كثيرة.':x.s===503?'ADMIN_KEY غير مضبوط في Vercel.':'خطأ.';return}
-  LEADS=x.j.leads||[];var F={view:'زيارات الصفحة الرئيسية',try_start:'بدء الفحص',try_done:'إتمام الفحص',lead:'تركوا بريدهم',buy_click:'ضغطوا شراء',aff_signup:'تسجيل مسوّقين'};fun.replaceChildren();Object.keys(F).forEach(function(k){var d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=F[k];b.className='num';b.textContent=(x.j.funnel||{})[k]||0;d.append(sm,b);fun.appendChild(d)});lds.replaceChildren();LEADS.forEach(function(l){var tr=document.createElement('tr');tr.append(td(l.email,'num'),td(l.source),td(l.lang),td(dt(l.ts),'num'));lds.appendChild(tr)});
+  LEADS=x.j.leads||[];var F={view:'زيارات الصفحة الرئيسية',try_start:'بدء الفحص',try_done:'إتمام الفحص',lead:'تركوا بريدهم',buy_click:'ضغطوا شراء',aff_signup:'تسجيل مسوّقين'};fun.replaceChildren();Object.keys(F).forEach(function(k){var d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=F[k];b.className='num';b.textContent=(x.j.funnel||{})[k]||0;d.append(sm,b);fun.appendChild(d)});lds.replaceChildren();LEADS.forEach(function(l){var tr=document.createElement('tr');tr.append(td(l.email,'num'),td(l.phone||'-','num'),td(l.source),td(l.lang),td(dt(l.ts),'num'));lds.appendChild(tr)});
  login.hidden=true;main.hidden=false;pc.textContent=x.j.percent;mp.textContent=x.j.minPayoutUsd;
   aff.replaceChildren();x.j.affiliates.forEach(function(a){var tr=document.createElement('tr');
    tr.append(td(a.code,'num'),td(a.name+' — '+a.email),td(a.wallet||'(لا توجد)','num'),td(a.clicks,'num'),td(a.totals.count,'num'),td(usd(a.totals.approvedCents),'num'),td(usd(a.totals.pendingCents),'num'),td(usd(a.totals.paidCents),'num'));
@@ -39,7 +39,7 @@
    if(s.status==='review'){c.appendChild(btn('اعتماد',function(){post({action:'resolve_review',orderId:s.orderId,decision:'approve'})}));c.appendChild(btn('رفض',function(){post({action:'resolve_review',orderId:s.orderId,decision:'reject'})}))}
    tr.appendChild(c);sal.appendChild(tr)});
  })}
- lexp.addEventListener('click',function(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};var t='email,source,lang,date\n'+LEADS.map(function(l){return [l.email,l.source,l.lang,new Date(l.ts).toISOString()].map(q).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='leads.csv';document.body.appendChild(a);a.click();a.remove()});
+ lexp.addEventListener('click',function(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};var t='email,whatsapp,source,lang,date\n'+LEADS.map(function(l){return [l.email,l.phone||'',l.source,l.lang,new Date(l.ts).toISOString()].map(q).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='leads.csv';document.body.appendChild(a);a.click();a.remove()});
  lf.addEventListener('submit',function(e){e.preventDefault();K=ak.value;lerr.textContent='';load()});
 })();
 </script></body></html>

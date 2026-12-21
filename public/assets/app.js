@@ -24,12 +24,19 @@
   }
   function ev(e) { try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: e }), keepalive: true }).catch(function () {}); } catch (x) {} }
   window.RG = { ref: currentRef, ev: ev };
+  (function () {
+    var feed = document.getElementById('feed'); if (!feed) return;
+    document.documentElement.classList.add('js');
+    var on = function () { feed.classList.add('on'); };
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.25 }); io.observe(feed); setTimeout(on, 6000); } else on();
+  })();
   if (location.pathname === '/' || location.pathname === '/index') ev('view');
-  var D = { ar: { wa_l: 'تواصل عبر واتساب', wa_m: 'مرحباً، أريد الاستفسار عن ReconGuard', vid_h: 'شاهده يعمل في دقيقة', inst_h: 'تفضّل أن نثبّته لك؟', inst_p: 'نجهّز الخادم ونثبّت النظام ونربط متجرك بدلاً عنك. راسلنا لنتفق على التفاصيل والسعر.', inst_b: 'اطلب التثبيت' },
-    en: { wa_l: 'Chat on WhatsApp', wa_m: 'Hello, I have a question about ReconGuard', vid_h: 'See it work in a minute', inst_h: 'Prefer us to install it for you?', inst_p: 'We prepare the server, install the system and connect your store for you. Message us to agree the details and price.', inst_b: 'Request installation' } };
+  var D = { ar: { wa_l: 'تواصل عبر واتساب', wa_m: 'مرحباً، أريد الاستفسار عن ReconGuard', vid_h: 'شاهده يعمل في دقيقة', inst_h: 'تفضّل أن نثبّته لك؟', inst_p: 'نجهّز الخادم ونثبّت النظام ونربط متجرك بدلاً عنك. راسلنا لنتفق على التفاصيل والسعر.', inst_b: 'اطلب التثبيت', lead_offer: 'اترك بريدك (وواتساب إن شئت) واحصل على خصم {n}% على النظام الكامل.' },
+    en: { wa_l: 'Chat on WhatsApp', wa_m: 'Hello, I have a question about ReconGuard', vid_h: 'See it work in a minute', inst_h: 'Prefer us to install it for you?', inst_p: 'We prepare the server, install the system and connect your store for you. Message us to agree the details and price.', inst_b: 'Request installation', lead_offer: 'Leave your email (and WhatsApp if you like) and get {n}% off the full system.' } };
   if (window.RGI) { Object.keys(D.ar).forEach(function (k) { window.RGI.AR[k] = D.ar[k]; window.RGI.EN[k] = D.en[k]; }); }
   function extras(c) {
     var T = function (k) { return window.t ? window.t(k) : k; };
+    var lo = document.getElementById('lead-offer'); if (lo) { if (c.leadDiscount) { lo.textContent = T('lead_offer').replace('{n}', c.leadDiscount); lo.hidden = false; } else lo.hidden = true; }
     var wa = document.getElementById('wa');
     if (c.whatsapp) {
       if (!wa) { wa = document.createElement('a'); wa.id = 'wa'; wa.className = 'wa'; wa.target = '_blank'; wa.rel = 'noopener'; wa.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>'; document.body.appendChild(wa); }

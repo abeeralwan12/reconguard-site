@@ -43,3 +43,11 @@ test('sitemap and robots', async () => {
   const s = await run(sitemap, mk(null, {}, 'GET')); assert.ok(s.raw.includes('<loc>https://shop.example.com/try</loc>') && !s.raw.includes('/admin'));
   assert.ok((await run(robots, mk(null, {}, 'GET'))).raw.includes('Disallow: /admin')); delete process.env.SITE_URL;
 });
+
+test('lead: optional WhatsApp number is validated and stored normalised', async () => {
+  assert.equal((await run(lead, mk({ email: 'p@q.co', phone: '12', consent: true }, { 'x-forwarded-for': '7.7.7.7' }))).body.error, 'PHONE_INVALID');
+  assert.equal((await run(lead, mk({ email: 'p@q.co', phone: 'abc', consent: true }, { 'x-forwarded-for': '7.7.7.7' }))).body.error, 'PHONE_INVALID');
+  assert.equal((await run(lead, mk({ email: 'p@q.co', phone: '+966 50 123 4567', consent: true }, { 'x-forwarded-for': '7.7.7.7' }))).statusCode, 200);
+  const l = await store.getJson(`lead:${require('../lib/util').sha256('p@q.co')}`);
+  assert.equal(l.phone, '+966501234567');
+});
