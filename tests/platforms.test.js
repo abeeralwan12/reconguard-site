@@ -61,3 +61,34 @@ test('self-hosted platforms still block private hosts without the test flag', as
   const r = await call({ platform: 'magento', url: 'https://10.0.0.5', token: 'm'.repeat(20) }, undefined);
   assert.ok(['HOST_NOT_ALLOWED', 'URL_INVALID'].includes(r.body.error), r.body.error);
 });
+
+test('salla: date parsed in its own timezone (Riyadh = UTC+3)', async () => {
+  const r = await call({ platform: 'salla', token: 'x'.repeat(30) }, fake({ 'api.salla.dev/admin/v2/orders': { status: 200, json: { data: [{ id: 1, reference_id: 1, total: { amount: 10, currency: 'SAR' }, date: { date: '2026-10-01 12:00:00.000000', timezone: 'Asia/Riyadh' }, status: { slug: 'completed' }, payment_method: 'mada' }], pagination: { totalPages: 1 } } } }));
+  assert.equal(r.statusCode, 200);
+  const d = r.body.orders[0].date; const t = typeof d === 'number' ? d : Date.parse(d);
+  assert.equal(t, Date.UTC(2026, 9, 1, 9, 0, 0));
+});
+test('zid: pasted "Bearer x" is not doubled; paging survives a clamped page size', async () => {
+  let n = 0;
+  const mk = (id) => ({ id, code: 'Z' + id, created_at: '2026-10-03 12:00:00', order_total: '10', currency_code: 'SAR', order_status: { code: 'new' }, payment: { method: { code: 'mada' } } });
+  const r = await call({ platform: 'zid', token: 'Bearer ' + 'a'.repeat(20), manager: 'b'.repeat(20) }, fake({ 'api.zid.sa': () => { n++; return { status: 200, json: { total_order_count: 3, orders: n === 1 ? [mk(1), mk(2)] : n === 2 ? [mk(3)] : [] } }; } }));
+  assert.equal(r.statusCode, 200); assert.equal(r.body.count, 3);
+  assert.equal(seen[0].opts.headers.Authorization, 'Bearer ' + 'a'.repeat(20));
+});
+test('wix: status mapping + cursor request carries no sort', async () => {
+  let n = 0;
+  const mk = (id, status, ps) => ({ id: 'o' + id, number: String(id), createdDate: '2026-10-01T10:00:00Z', status, paymentStatus: ps, currency: 'SAR', priceSummary: { total: { amount: '10' } } });
+  const r = await call({ platform: 'wix', token: 'x'.repeat(20), siteId: '00000000-0000-0000-0000-000000000000' }, fake({ 'wixapis.com': () => { n++; return { status: 200, json: n === 1 ? { orders: [mk(1, 'APPROVED', 'PAID'), mk(2, 'APPROVED', 'DECLINED'), mk(3, 'CANCELED', 'NOT_PAID'), mk(4, 'APPROVED', 'FULLY_REFUNDED'), mk(5, 'APPROVED', 'PENDING')], metadata: { cursors: { next: 'CUR' } } } : { orders: [] } }; } }));
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body.orders.map((o) => o.status), ['paid', 'failed', 'cancelled', 'refunded', 'pending']);
+  const second = JSON.parse(seen[1].opts.body); assert.equal(second.search.cursorPaging.cursor, 'CUR'); assert.equal(second.search.sort, undefined);
+});
+test('prestashop: cancelled state is not reported as pending', async () => {
+  const r = await call({ platform: 'prestashop', url: 'https://shop.example.com', key: 'K'.repeat(32) }, fake({
+    'currencies': { status: 200, json: { currencies: [{ id: 1, iso_code: 'SAR' }] } },
+    'order_states': { status: 200, json: { order_states: [{ id: 6, paid: '0', name: [{ id: 1, value: 'Canceled' }] }, { id: 2, paid: '1', name: 'Payment accepted' }] } },
+    '/api/orders': { status: 200, json: { orders: [{ id: 1, reference: 'A', id_currency: 1, total_paid: '10', date_add: '2026-10-01 10:00:00', valid: '0', current_state: 6, payment: 'Visa', module: 'x' }, { id: 2, reference: 'B', id_currency: 1, total_paid: '10', date_add: '2026-10-01 10:00:00', valid: '1', current_state: 2, payment: 'Visa', module: 'x' }] } },
+  }));
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body.orders.map((o) => o.status), ['cancelled', 'paid']);
+});

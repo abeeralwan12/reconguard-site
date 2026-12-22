@@ -28,9 +28,12 @@
   <div id="done" hidden>
    <h2 style="font-size:22px">تم إنشاء حسابك</h2>
    <p class="callout"><b>احفظ هذا الآن.</b> مفتاح لوحتك يظهر مرة واحدة ولا يمكن استرجاعه.</p>
-   <label>رابطك للمشاركة</label><div class="copybox"><input id="l1" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l1">نسخ</button></div>
-   <label>رابط لوحتك السرّي</label><div class="copybox"><input id="l2" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l2">نسخ</button></div>
-   <p style="margin-top:16px"><a class="btn" id="go" href="#">افتح لوحتي</a></p>
+   <p class="mailnote" id="mailnote" role="status"></p>
+   <div class="cred"><label for="c1" data-i18n="af_code">الكود</label><div class="copybox"><input id="c1" type="text" class="ltr big" readonly><button class="btn ghost" type="button" data-copy="c1" data-i18n="copy">نسخ</button></div></div>
+   <div class="cred key"><label for="k1" data-i18n="af_key">المفتاح السري (لا يظهر إلا الآن)</label><div class="copybox"><textarea id="k1" class="ltr big" rows="2" readonly spellcheck="false"></textarea><button class="btn ghost" type="button" data-copy="k1" data-i18n="copy">نسخ</button></div></div>
+   <label>رابطك للمشاركة</label><div class="copybox"><input id="l1" type="text" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l1">نسخ</button></div>
+   <label>رابط لوحتك السرّي</label><div class="copybox"><input id="l2" type="text" class="ltr" readonly><button class="btn ghost" type="button" data-copy="l2">نسخ</button></div>
+   <p style="margin-top:16px"><a class="btn" id="go" href="#">افتح لوحتي</a> <button class="btn ghost" type="button" id="dlk" data-i18n="af_dl">حفظ بياناتي في ملف</button></p>
   </div>
  </div>
 </div></div></section></main>
@@ -42,7 +45,7 @@
  var M=function(c){return window.RGI&&(window.RG_LANG==='en'?window.RGI.EN:window.RGI.AR)['af_e_'+c]};
  f.addEventListener('submit',function(ev){ev.preventDefault();err.textContent='';
   var b=f.querySelector('button');b.disabled=true;
-  fetch('/api/affiliate-register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value,email:e.value,wallet:w.value,agree:a.checked})})
+  fetch('/api/affiliate-register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value,email:e.value,wallet:w.value,agree:a.checked,lang:window.RG_LANG==='en'?'en':'ar'})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
     b.disabled=false;
     if(!x.ok){err.textContent=M(x.j.error)||T('af_e_fail');return}
@@ -50,7 +53,9 @@
     var base=location.origin;
     l1.value=base+'/?ref='+x.j.code;
     var dash=base+'/dashboard#code='+x.j.code+'&key='+x.j.key;
-    l2.value=dash;go.href=dash;
+    l2.value=dash;go.href=dash;c1.value=x.j.code;k1.value=x.j.key;
+    mailnote.className='mailnote '+(x.j.emailed?'ok':'no');mailnote.textContent=x.j.emailed?T('af_mail_ok').replace('{e}',e.value):T('af_mail_no');
+    dlk.onclick=function(){var t='ReconGuard\n\nCode: '+x.j.code+'\nSecret key: '+x.j.key+'\nShare link: '+l1.value+'\nDashboard link: '+dash+'\n';var u=URL.createObjectURL(new Blob([t],{type:'text/plain'}));var q=document.createElement('a');q.href=u;q.download='reconguard-affiliate.txt';document.body.appendChild(q);q.click();q.remove()};
     f.hidden=true;done.hidden=false;
   }).catch(function(){b.disabled=false;err.textContent=T('af_e_net')});
  });

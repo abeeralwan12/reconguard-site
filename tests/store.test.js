@@ -292,3 +292,19 @@ test('admin disabled when ADMIN_KEY too short', async () => {
   assert.equal((await call(admin, { method: 'GET', headers: { 'x-admin-key': 'short' } })).statusCode, 503);
   process.env.ADMIN_KEY = old;
 });
+
+test('register: emails a copy of code+key when mail is configured, and still works when it fails', async () => {
+  const realFetch = global.fetch; let sent = null;
+  process.env.RESEND_API_KEY = 're_test'; process.env.MAIL_FROM = 'RG <n@example.test>';
+  try {
+    global.fetch = async (url, opt) => { sent = { url, body: JSON.parse(opt.body), auth: opt.headers.Authorization }; return { ok: true }; };
+    const r = await call(register, { body: { name: 'Mail <b>Test</b>', email: 'mail1@b.co', agree: true, lang: 'ar' }, headers: { 'x-forwarded-for': '9.9.1.1' } });
+    assert.equal(r.statusCode, 201); assert.equal(r.body.emailed, true);
+    assert.equal(sent.url, 'https://api.resend.com/emails'); assert.deepEqual(sent.body.to, ['mail1@b.co']);
+    assert.ok(sent.body.text.includes(r.body.code) && sent.body.text.includes(r.body.key));
+    assert.ok(!sent.body.html.includes('<b>Test</b>'), 'name must be escaped in html');
+    global.fetch = async () => { throw new Error('network'); };
+    const r2 = await call(register, { body: { name: 'Mail Two', email: 'mail2@b.co', agree: true }, headers: { 'x-forwarded-for': '9.9.1.2' } });
+    assert.equal(r2.statusCode, 201); assert.equal(r2.body.emailed, false); assert.ok(r2.body.key);
+  } finally { global.fetch = realFetch; delete process.env.RESEND_API_KEY; delete process.env.MAIL_FROM; }
+});

@@ -184,3 +184,22 @@ test('try-connect: redirect and rate limit', async () => {
     assert.equal(code, 429);
   } finally { srv.close(); delete process.env.RG_TEST_ALLOW_LOCAL; }
 });
+
+test('shopify: pages newest-first with created_at_max, no undocumented `order` param', async () => {
+  const { pullShopify } = require('../lib/storefetch');
+  process.env.RG_TEST_ALLOW_LOCAL = '1';
+  const urls = []; let n = 0;
+  const mk = (id, d) => ({ id, name: '#' + id, created_at: d, total_price: '10.00', currency: 'SAR', financial_status: 'paid', gateway: 'mada' });
+  const page1 = Array.from({ length: 250 }, (_, i) => mk(1000 - i, '2026-10-02T10:00:00Z')); page1[249] = mk(751, '2026-10-01T10:00:00Z');
+  try {
+    const out = await pullShopify({ url: 'https://x.myshopify.com', token: 'shpat_x' }, { getJson: async (u) => { urls.push(String(u)); n++; return { status: 200, json: { orders: n === 1 ? page1 : [mk(751, '2026-10-01T10:00:00Z'), mk(700, '2026-09-30T10:00:00Z')] } }; } });
+    assert.equal(out.length, 251);
+  } finally { delete process.env.RG_TEST_ALLOW_LOCAL; }
+  assert.ok(!urls[0].includes('order=')); assert.ok(urls[1].includes('created_at_max='));
+});
+test('woo: header-stripping hosts fall back to query-string keys over https', async () => {
+  const { pullWoo } = require('../lib/storefetch');
+  const urls = [];
+  const out = await pullWoo({ url: 'https://shop.example.com', key: 'ck_' + 'a'.repeat(20), secret: 'cs_' + 'b'.repeat(20) }, { getJson: async (u) => { urls.push(String(u)); return String(u).includes('consumer_key=') ? { status: 200, json: [] } : { status: 401, json: {} }; } });
+  assert.equal(out.length, 0); assert.equal(urls.length, 2);
+});

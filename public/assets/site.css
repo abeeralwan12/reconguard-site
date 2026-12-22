@@ -200,7 +200,7 @@ footer a{color:var(--muted)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 label.f{display:block;font-weight:600;margin:14px 0 4px}
 label{display:block;font-weight:600;margin:14px 0 4px}
-input[type=text],input[type=email],input[type=password],input[type=search],input[type=url],input[type=number],input[type=tel],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--ink);font:16px var(--font)}
+input[type=text],input[type=email],input[type=password],input[type=search],input:not([type]),input[type=url],input[type=number],input[type=tel],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--ink);font:16px var(--font)}
 input.ltr{direction:ltr;text-align:left}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
@@ -234,3 +234,12 @@ nav.links a{white-space:nowrap}
 .leadbox .offer[hidden]{display:none}
 .leadbox input[dir=ltr]{text-align:left}
 .funnel{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}.funnel div{flex:1 1 130px;padding:12px;border:1px solid #24324f;border-radius:12px}.funnel small{display:block;color:#93a0bd}.funnel b{font-size:22px}
+
+.mailnote{margin:0 0 6px;padding:9px 12px;border-radius:10px;font-size:15px}
+.mailnote:empty{display:none}
+.mailnote.ok{background:rgba(95,211,168,.12);border:1px solid rgba(95,211,168,.5);color:var(--mint,#5fd3a8)}
+.mailnote.no{background:rgba(255,120,120,.1);border:1px solid rgba(255,120,120,.5);color:#ff9a9a}
+.cred{margin:14px 0}.cred>label{display:block;margin:0 0 6px;font-weight:700}
+.cred input.big{font:700 19px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;min-height:52px}
+.cred.key input.big{border-color:var(--gold,#e0b95c);background:rgba(224,185,92,.07)}
+.cred textarea.big{font:700 16px/1.55 ui-monospace,Menlo,Consolas,monospace;text-align:center;resize:none;word-break:break-all;min-height:0;padding:10px 12px;flex:1;min-width:220px;border-color:var(--gold,#e0b95c);background:rgba(224,185,92,.07)}

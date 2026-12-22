@@ -30,12 +30,14 @@
     'لم يصلك شيء خلال ساعة؟ تفقّد البريد غير المرغوب ثم راسلنا: <a data-support href="#">الدعم</a>.': 'Nothing after an hour? Check your spam folder, then write to us: <a data-support href="#">Support</a>.'
   };
   var EN = {
+    af_code: 'Code', af_key: 'Secret key (shown only now)', af_dl: 'Save my details to a file', af_mail_ok: 'We emailed a copy to {e}. Check spam if you do not see it.', af_mail_no: 'We could not email you a copy. Save the details below now, they will not be shown again.',
     copied: 'Copied', copy: 'Copy', d_bad: 'Wrong code or key.', d_saved: 'Saved.', d_wbad: 'The wallet address is not valid.',
     d_k1: 'Visits', d_k2: 'Checkouts started', d_k3: 'Sales', d_k4: 'Pending', d_k5: 'Payable', d_k6: 'Paid',
     st_pending: 'Pending', st_approved: 'Payable', st_paid: 'Paid', st_review: 'Under review', st_reversed: 'Reversed (refund)',
     af_e_NAME_REQUIRED: 'Enter your name.', af_e_EMAIL_INVALID: 'The email is not valid.', af_e_WALLET_INVALID: 'The wallet address is not valid. It starts with 0x and has 42 characters.', af_e_TERMS_REQUIRED: 'You must accept the terms.', af_e_EMAIL_ALREADY_REGISTERED: 'This email is already registered.', af_e_RATE_LIMITED: 'Too many attempts. Try again shortly.', af_e_fail: 'Could not create the account. Try again.', af_e_net: 'Connection failed. Try again.'
   };
   var AR = {
+    af_code: 'الكود', af_key: 'المفتاح السري (لا يظهر إلا الآن)', af_dl: 'حفظ بياناتي في ملف', af_mail_ok: 'أرسلنا نسخة إلى {e}. تفقّد البريد غير المرغوب إن لم تجدها.', af_mail_no: 'تعذّر إرسال نسخة بالبريد. احفظ البيانات أدناه الآن فلن تظهر مرة أخرى.',
     copied: 'تم النسخ', copy: 'نسخ', d_bad: 'الكود أو المفتاح غير صحيح.', d_saved: 'تم الحفظ.', d_wbad: 'عنوان المحفظة غير صحيح.',
     d_k1: 'زيارات', d_k2: 'بدء الدفع', d_k3: 'مبيعات', d_k4: 'قيد الانتظار', d_k5: 'مستحقة الدفع', d_k6: 'مدفوعة',
     st_pending: 'قيد الانتظار', st_approved: 'مستحقة', st_paid: 'مدفوعة', st_review: 'قيد المراجعة', st_reversed: 'ملغاة (استرداد)',

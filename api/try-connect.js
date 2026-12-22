@@ -3,7 +3,7 @@ const { rateLimit } = require('../lib/store');
 const { send, readJson, clientIp } = require('../lib/util');
 const { pullWoo, pullShopify } = require('../lib/storefetch');
 const P = require('../lib/platforms');
-const tok = (v, min = 8, max = 4000) => { v = String(v == null ? '' : v).trim(); return v.length >= min && v.length <= max && !/[\s\u0000-\u001f]/.test(v) ? v : null; };
+const tok = (v, min = 8, max = 4000) => { v = String(v == null ? '' : v).trim().replace(/^bearer\s+/i, ''); return v.length >= min && v.length <= max && !/[\s\u0000-\u001f]/.test(v) ? v : null; };
 const FIXED = ['salla', 'zid', 'bigcommerce', 'wix'];
 
 // Trial: read-only pull of the visitor's recent orders so the browser can scan them. Nothing is stored or logged; keys live in memory for this request.

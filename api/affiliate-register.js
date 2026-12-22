@@ -1,6 +1,7 @@
 'use strict';
 const { getJson, setJson, kv, rateLimit } = require('../lib/store');
-const { send, readJson, cleanText, isEmail, isBscWallet, randHex, sha256, clientIp } = require('../lib/util');
+const { send, readJson, cleanText, isEmail, isBscWallet, randHex, sha256, clientIp, config } = require('../lib/util');
+const { sendMail, affiliateWelcome } = require('../lib/mail');
 
 function slug(name) {
   const base = (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 10);
@@ -31,6 +32,8 @@ module.exports = async (req, res) => {
     const key = randHex(24);
     await setJson(`aff:${code}`, { code, name, email, wallet, keyHash: sha256(key), status: 'active', createdAt: Date.now() });
     await kv().sadd('affs', code);
-    send(res, 201, { code, key }); // key is shown once and stored hashed
+    const base = config().siteUrl || ('https://' + (req.headers.host || 'localhost'));
+    const emailed = await sendMail({ to: email, ...affiliateWelcome({ lang: b.lang === 'en' ? 'en' : 'ar', name, code, key, base }) });
+    send(res, 201, { code, key, emailed }); // key is shown once and stored hashed; the email copy is best-effort
   } catch (e) { send(res, e.status || 500, { error: e.status ? e.message : 'SERVER_ERROR' }); }
 };
